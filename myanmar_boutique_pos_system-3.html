@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F0F12;--bg2:#18181C;--bg3:#222228;--bg4:#2A2A32;
+  --border:#333340;--border2:#44445A;
+  --text:#F0F0F8;--text2:#A0A0B8;--text3:#606078;
+  --accent:#C8A96E;--accent2:#E8C98E;--accentbg:rgba(200,169,110,0.12);
+  --green:#4ADE80;--greenbg:rgba(74,222,128,0.1);
+  --red:#F87171;--redbg:rgba(248,113,113,0.1);
+  --blue:#60A5FA;--bluebg:rgba(96,165,250,0.1);
+  --purple:#A78BFA;--purplebg:rgba(167,139,250,0.1);
+  --orange:#FB923C;--orangebg:rgba(251,146,60,0.1);
+  --pink:#F472B6;--pinkbg:rgba(244,114,182,0.1);
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;--radius-xl:20px;
+  font-family:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+.app{display:flex;height:100vh;flex-direction:column}
+
+/* TOP BAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#8B6914);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#0F0F12}
+.logo-text{font-size:16px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:400}
+.topbar-center{display:flex;gap:4px}
+.tab-btn{padding:6px 16px;border-radius:8px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.tab-btn:hover{background:var(--bg3);color:var(--text)}
+.tab-btn.active{background:var(--accentbg);color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.user-chip{display:flex;align-items:center;gap:8px;padding:5px 12px;background:var(--bg3);border-radius:20px;border:1px solid var(--border);cursor:pointer}
+.user-avatar{width:24px;height:24px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0F0F12}
+.user-name{font-size:12px;font-weight:500;color:var(--text2)}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;color:var(--text2);font-size:14px}
+.icon-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+
+/* MAIN LAYOUT */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* SALES PANEL */
+.sales-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.search-bar-wrap{padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:0 12px;height:40px}
+.search-bar input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif}
+.search-bar input::placeholder{color:var(--text3)}
+.search-icon{color:var(--text3);font-size:14px}
+.cats{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-chip{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'DM Sans',sans-serif}
+.cat-chip:hover{border-color:var(--border2);color:var(--text)}
+.cat-chip.active{background:var(--accentbg);border-color:var(--accent);color:var(--accent)}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px;overflow-y:auto;flex:1;align-content:start}
+.item-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all .15s;position:relative;user-select:none}
+.item-card:hover{background:var(--bg3);border-color:var(--border2);transform:translateY(-1px)}
+.item-card:active{transform:scale(0.97)}
+.item-card.low-stock{border-color:rgba(251,146,60,0.4)}
+.item-emoji{font-size:28px;margin-bottom:8px;display:block}
+.item-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:4px}
+.item-cat{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.item-price{font-size:14px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace}
+.item-stock{font-size:10px;margin-top:4px}
+.stock-ok{color:var(--green)}
+.stock-low{color:var(--orange)}
+.stock-out{color:var(--red)}
+.low-badge{position:absolute;top:8px;right:8px;width:6px;height:6px;background:var(--orange);border-radius:50%}
+
+/* CART */
+.cart-panel{width:320px;display:flex;flex-direction:column;background:var(--bg2);border-left:1px solid var(--border)}
+.cart-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.cart-title{font-size:15px;font-weight:600}
+.cart-count{font-size:11px;color:var(--text3);background:var(--bg3);padding:2px 8px;border-radius:10px;border:1px solid var(--border)}
+.cart-items{flex:1;overflow-y:auto;padding:10px}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;color:var(--text3)}
+.cart-empty-icon{font-size:36px;opacity:.4}
+.cart-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--bg3);border-radius:10px;margin-bottom:6px;border:1px solid var(--border)}
+.ci-name{flex:1;font-size:12px;font-weight:500;line-height:1.3}
+.ci-variant{font-size:10px;color:var(--text3)}
+.ci-price{font-size:12px;font-weight:600;color:var(--accent);font-family:'DM Mono',monospace;white-space:nowrap}
+.qty-ctrl{display:flex;align-items:center;gap:4px}
+.qty-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--border2);background:var(--bg4);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s;font-family:'DM Sans',sans-serif}
+.qty-btn:hover{background:var(--accent);border-color:var(--accent);color:#0F0F12}
+.qty-num{font-size:13px;font-weight:600;min-width:18px;text-align:center}
+.del-btn{width:22px;height:22px;border-radius:6px;border:1px solid var(--redbg);background:var(--redbg);color:var(--red);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s}
+.del-btn:hover{background:var(--red);color:#fff}
+.cart-footer{padding:14px 16px;border-top:1px solid var(--border);flex-shrink:0}
+.cart-subtotal{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:6px}
+.cart-discount{display:flex;justify-content:space-between;font-size:13px;color:var(--green);margin-bottom:8px}
+.cart-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-top:8px;border-top:1px solid var(--border)}
+.cart-total-lbl{font-size:14px;font-weight:600}
+.cart-total-amt{font-size:22px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace}
+.pay-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.pay-btn{padding:10px 6px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;text-align:center;font-family:'DM Sans',sans-serif}
+.pay-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.pay-btn.selected{border-color:var(--accent);background:var(--accentbg);color:var(--accent)}
+.complete-btn{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),#8B6914);color:#0F0F12;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.complete-btn:hover{opacity:.9;transform:translateY(-1px)}
+.complete-btn:active{transform:scale(0.98)}
+.complete-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hold-btn{width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;margin-top:6px;transition:all .15s;font-family:'DM Sans',sans-serif}
+.hold-btn:hover{background:var(--bg3);color:var(--text)}
+
+/* VARIANT MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:24px;min-width:320px;max-width:400px;width:90%}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.modal-price{font-size:13px;color:var(--accent);font-family:'DM Mono',monospace;margin-bottom:20px}
+.modal-section{margin-bottom:16px}
+.modal-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px}
+.variant-chips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.vchip:hover{border-color:var(--border2);color:var(--text)}
+.vchip.sel{border-color:var(--accent);background:var(--accentbg);color:var(--accent)}
+.modal-actions{display:flex;gap:8px;margin-top:20px}
+.modal-cancel{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.modal-add{flex:2;padding:10px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#8B6914);color:#0F0F12;font-size:14px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* RECEIPT MODAL */
+.receipt{background:#fff;color:#111;border-radius:12px;padding:20px;max-width:300px;width:90%;font-family:'DM Mono',monospace;font-size:12px}
+.receipt-head{text-align:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed #ccc}
+.receipt-shop{font-size:14px;font-weight:700;color:#111;font-family:'DM Sans',sans-serif}
+.receipt-sub{font-size:10px;color:#666;font-family:'DM Sans',sans-serif}
+.receipt-row{display:flex;justify-content:space-between;margin-bottom:3px;font-size:11px}
+.receipt-total-row{display:flex;justify-content:space-between;font-weight:700;font-size:13px;padding-top:8px;border-top:1px dashed #ccc;margin-top:6px}
+.receipt-footer{text-align:center;margin-top:12px;font-size:10px;color:#999;font-family:'DM Sans',sans-serif}
+.receipt-close{width:100%;margin-top:16px;padding:10px;border-radius:10px;border:none;background:#111;color:#fff;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* ADMIN / INVENTORY */
+.admin-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.admin-header{padding:20px 24px 0;border-bottom:1px solid var(--border);background:var(--bg2)}
+.admin-header h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.admin-header p{font-size:13px;color:var(--text2);margin-bottom:16px}
+.admin-tabs{display:flex;gap:0}
+.admin-tab{padding:8px 20px;border-bottom:2px solid transparent;color:var(--text3);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;background:transparent;border-left:none;border-right:none;border-top:none}
+.admin-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-tab:hover:not(.active){color:var(--text2)}
+.admin-content{flex:1;overflow-y:auto;padding:20px 24px}
+.inv-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.inv-search{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:0 12px;height:38px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.inv-search::placeholder{color:var(--text3)}
+.add-btn{padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#8B6914);color:#0F0F12;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.inv-table{width:100%;border-collapse:separate;border-spacing:0}
+.inv-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:8px 12px;background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.inv-table th:first-child{border-left:1px solid var(--border);border-radius:8px 0 0 8px}
+.inv-table th:last-child{border-right:1px solid var(--border);border-radius:0 8px 8px 0}
+.inv-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.inv-table tr:hover td{background:var(--bg3)}
+.edit-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:11px;cursor:pointer;margin-right:4px;font-family:'DM Sans',sans-serif}
+.edit-btn:hover{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.del-item-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--redbg);background:var(--redbg);color:var(--red);font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.del-item-btn:hover{background:var(--red);color:#fff}
+
+/* ITEM FORM */
+.item-form{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+.form-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .15s}
+.form-input:focus{border-color:var(--accent)}
+.form-select{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;cursor:pointer}
+.form-actions{display:flex;gap:8px;margin-top:16px}
+.form-save{padding:10px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#8B6914);color:#0F0F12;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.form-cancel{padding:10px 20px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* REPORTS */
+.reports-panel{flex:1;overflow-y:auto;padding:20px 24px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px}
+.stat-value{font-size:22px;font-weight:700;font-family:'DM Mono',monospace}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-green{color:var(--green)}
+.stat-accent{color:var(--accent)}
+.section-title{font-size:15px;font-weight:600;margin-bottom:12px}
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:20px}
+.bestseller-list{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.bs-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.bs-row:last-child{border-bottom:none}
+.bs-rank{width:24px;height:24px;border-radius:6px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3)}
+.bs-rank.top{background:var(--accentbg);color:var(--accent)}
+.bs-name{flex:1;font-size:13px;font-weight:500}
+.bs-qty{font-size:12px;color:var(--text3)}
+.bs-rev{font-size:13px;font-weight:600;color:var(--accent);font-family:'DM Mono',monospace}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:36px;width:340px}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--accent),#8B6914);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#0F0F12;margin:0 auto 12px}
+.login-shop{font-size:18px;font-weight:700;color:var(--text)}
+.login-tagline{font-size:12px;color:var(--text3)}
+.login-group{margin-bottom:14px}
+.login-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:6px;display:block}
+.login-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:14px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .15s}
+.login-input:focus{border-color:var(--accent)}
+.login-btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),#8B6914);color:#0F0F12;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;font-family:'DM Sans',sans-serif;transition:all .15s}
+.login-btn:hover{opacity:.9}
+.login-error{font-size:12px;color:var(--red);text-align:center;margin-top:8px}
+.login-accounts{margin-top:16px;font-size:11px;color:var(--text3);text-align:center;line-height:1.6}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:70px;right:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:500;z-index:200;transition:all .3s;transform:translateX(0);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.notif.notif-success{border-color:var(--green);color:var(--green)}
+.notif.notif-error{border-color:var(--red);color:var(--red)}
+.notif.notif-info{border-color:var(--accent);color:var(--accent)}
+.notif.hide{transform:translateX(120%);opacity:0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.badge-green{background:var(--greenbg);color:var(--green)}
+.badge-orange{background:var(--orangebg);color:var(--orange)}
+.badge-red{background:var(--redbg);color:var(--red)}
+.badge-blue{background:var(--bluebg);color:var(--blue)}
+.badge-purple{background:var(--purplebg);color:var(--purple)}
+.badge-accent{background:var(--accentbg);color:var(--accent)}
+
+.cat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.filter-row{display:flex;gap:8px;margin-bottom:16px;align-items:center}
+.filter-label{font-size:12px;color:var(--text3)}
+.filter-btn{padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-btn.active{background:var(--accentbg);border-color:var(--accent);color:var(--accent)}
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-nav{display:none;background:var(--bg2);border-top:1px solid var(--border)}
+.mnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;color:var(--text3);font-size:9px;font-weight:600;cursor:pointer;padding:7px 4px;font-family:'DM Sans',sans-serif;letter-spacing:.4px;text-transform:uppercase;transition:color .15s;position:relative;-webkit-tap-highlight-color:transparent}
+.mnav-btn.active{color:var(--accent)}
+.mnav-btn.active .mnav-icon{transform:scale(1.1)}
+.mnav-icon{font-size:21px;line-height:1.1;transition:transform .15s}
+.mnav-badge{position:absolute;top:5px;right:calc(50% - 22px);background:var(--accent);color:#0F0F12;font-size:9px;font-weight:800;border-radius:8px;padding:1px 5px;min-width:15px;text-align:center;line-height:1.5}
+.cart-back{display:none;align-items:center;gap:5px;background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:0;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+
+/* ── RESPONSIVE: MOBILE (≤767px) ── */
+@media(max-width:767px){
+  body{overflow:hidden}
+  .app{height:100dvh;height:100vh;padding-bottom:58px;overflow:hidden}
+
+  /* Topbar */
+  .topbar{padding:0 10px;height:48px}
+  .topbar-center{display:none}
+  .logo-sub{display:none}
+  .user-name{display:none}
+  .icon-btn{width:30px;height:30px;font-size:11px}
+  .user-chip{padding:4px 8px;gap:6px}
+  .user-avatar{width:22px;height:22px;font-size:10px}
+
+  /* Main container */
+  .main{position:relative;overflow:hidden;flex:1}
+
+  /* Items panel - full width */
+  .sales-panel{width:100%;flex:1}
+  .search-bar-wrap{padding:8px 10px}
+  .search-bar{height:36px}
+  .cats{padding:8px 10px;gap:5px}
+  .cat-chip{padding:4px 10px;font-size:11px}
+
+  /* Item grid - 2 columns */
+  .items-grid{grid-template-columns:repeat(2,1fr);gap:7px;padding:8px 8px 70px}
+  .item-card{padding:9px}
+  .item-emoji{font-size:20px;margin-bottom:5px}
+  .item-name{font-size:11px;margin-bottom:3px}
+  .item-price{font-size:12px}
+  .item-cat{font-size:9px;margin-bottom:4px}
+  .item-stock{font-size:9px}
+
+  /* Hide less-important inventory table columns on mobile */
+  .inv-col-cat,.inv-col-sizes{display:none}
+
+  /* Cart panel - full-screen slide from right */
+  .cart-panel{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    width:100% !important;
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    z-index:20;
+  }
+  .cart-panel.cart-open{transform:translateX(0)}
+  .cart-back{display:flex}
+  .cart-header{gap:8px}
+  .cart-items{padding:8px}
+  .cart-footer{padding:10px 12px}
+  .cart-total-amt{font-size:18px}
+
+  /* Modals */
+  .modal{padding:18px;min-width:unset}
+
+  /* Admin */
+  .admin-header{padding:12px 12px 0}
+  .admin-header h2{font-size:15px}
+  .admin-header p{font-size:11px;margin-bottom:12px}
+  .admin-tabs{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .admin-tab{padding:7px 14px;font-size:12px}
+  .admin-content{padding:10px 12px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+  .stat-card{padding:12px}
+  .stat-value{font-size:16px}
+  .stat-label{font-size:10px}
+  .form-grid{grid-template-columns:1fr}
+  .reports-panel{padding:10px 12px}
+  .chart-wrap{padding:10px}
+  .inv-toolbar{flex-wrap:wrap;gap:6px}
+  .inv-search{height:34px;font-size:12px}
+  .inv-table{font-size:11px}
+  .inv-table td{padding:7px 8px}
+  .inv-table th{padding:6px 8px}
+
+  /* Mobile nav */
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:58px;z-index:100}
+}
+
+/* ── RESPONSIVE: TABLET (768–1024px) ── */
+@media(min-width:768px)and(max-width:1024px){
+  .items-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .cart-panel{width:270px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .admin-content{padding:14px 16px}
+  .form-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── OFFLINE REACT SHIM (no CDN needed) ───────────────────────────────────
+(function(w){'use strict';
+  // Fiber storage: fiberKey -> { h: hooks[] }
+  var _fibers = {};
+  var _curKey  = null;   // currently-rendering component key
+  var _curIdx  = 0;      // hook cursor inside that component
+  var _rootEl  = null;   // DOM container
+  var _rootVn  = null;   // root vnode (e.g. createElement(App))
+  var _pending = false;  // render scheduled?
+  var _efxQ    = [];     // pending effect functions
+
+  /* ── scheduling ── */
+  function _schedule() {
+    if (_pending) return;
+    _pending = true;
+    setTimeout(_flush, 0);
+  }
+  function _flush() {
+    _pending = false;
+    if (!_rootEl || !_rootVn) return;
+    // save focus so typing inputs keep focus after rebuild
+    var ae  = document.activeElement;
+    var aph = ae && ae.placeholder;
+    var asl = ae && ae.selectionStart != null ? ae.selectionStart : null;
+    var asr = ae && ae.selectionEnd   != null ? ae.selectionEnd   : null;
+    // rebuild DOM
+    while (_rootEl.firstChild) _rootEl.removeChild(_rootEl.firstChild);
+    var d = _build(_rootVn, 'root');
+    if (d) _rootEl.appendChild(d);
+    // run effects
+    _runEfx();
+    // restore focus
+    if (aph != null) {
+      var ins = _rootEl.querySelectorAll('input,textarea');
+      for (var i = 0; i < ins.length; i++) {
+        if (ins[i].placeholder === aph) {
+          ins[i].focus();
+          if (asl != null) try { ins[i].setSelectionRange(asl, asr); } catch(e) {}
+          break;
+        }
+      }
+    }
+  }
+  function _runEfx() {
+    var q = _efxQ.splice(0);
+    q.forEach(function(fn){ try { fn(); } catch(e){ console.error(e); } });
+  }
+
+  /* ── fiber helpers ── */
+  function _fib(k) { if (!_fibers[k]) _fibers[k]={h:[]}; return _fibers[k]; }
+
+  /* ── hooks ── */
+  function useState(init) {
+    var k=_curKey, i=_curIdx++, f=_fib(k);
+    if (f.h[i] === undefined) f.h[i] = typeof init==='function' ? init() : init;
+    return [f.h[i], (function(k2,i2){ return function(v){
+      var fi=_fib(k2); fi.h[i2]=typeof v==='function'?v(fi.h[i2]):v; _schedule();
+    };})(k,i)];
+  }
+  function useReducer(reducer, init, initFn) {
+    var k=_curKey, i=_curIdx++, f=_fib(k);
+    if (f.h[i]===undefined) f.h[i]=initFn?initFn(init):(typeof init==='function'?init():init);
+    return [f.h[i], (function(k2,i2){ return function(action){
+      var fi=_fib(k2); fi.h[i2]=reducer(fi.h[i2],action); _schedule();
+    };})(k,i)];
+  }
+  function useEffect(fn, deps) {
+    var k=_curKey, i=_curIdx++, f=_fib(k), p=f.h[i];
+    var run = !p || !deps || !p.d || deps.some(function(d,j){ return d!==p.d[j]; });
+    f.h[i] = f.h[i] || {};
+    f.h[i].d = deps;
+    if (run) {
+      var hook=f.h[i];
+      _efxQ.push(function(){
+        if (hook.c) { try{ hook.c(); }catch(e){} hook.c=null; }
+        var r=fn(); hook.c=r||null;
+      });
+    }
+  }
+  function useRef(init) {
+    var k=_curKey, i=_curIdx++, f=_fib(k);
+    if (f.h[i]===undefined) f.h[i]={current:init};
+    return f.h[i];
+  }
+  function useMemo(fn, deps) {
+    var k=_curKey, i=_curIdx++, f=_fib(k), p=f.h[i];
+    if (!p||!deps||!p.d||deps.some(function(d,j){ return d!==p.d[j]; }))
+      f.h[i]={v:fn(),d:deps};
+    return f.h[i].v;
+  }
+  function useCallback(fn, deps) { return useMemo(function(){ return fn; }, deps); }
+
+  /* ── vnode helpers ── */
+  function _flat(a) {
+    var r=[];
+    (function f(x){
+      if(x==null||x===false||x===true)return;
+      Array.isArray(x)?x.forEach(f):r.push(x);
+    })(a);
+    return r;
+  }
+
+  /* ── build DOM from vnode ── */
+  function _build(vn, path) {
+    if (vn==null||vn===false||vn===true) return null;
+    if (typeof vn==='string'||typeof vn==='number') return document.createTextNode(String(vn));
+    if (!vn||!vn.type) return null;
+
+    var tp=vn.type, pr=vn.props||{}, ch=_flat(vn.children||[]);
+
+    // Function component
+    if (typeof tp==='function') {
+      var nm=tp.displayName||tp.name||'C';
+      var cp=path+'>'+nm;
+      var pk=_curKey, pi=_curIdx;
+      _curKey=cp; _curIdx=0;
+      var ap=Object.assign({},pr);
+      if(ch.length===1)ap.children=ch[0];
+      else if(ch.length>1)ap.children=ch;
+      var res; try{ res=tp(ap); }catch(e){ console.error('Error in',nm,e); _curKey=pk;_curIdx=pi; return null; }
+      _curKey=pk; _curIdx=pi;
+      return _build(res, cp);
+    }
+
+    // DOM element
+    var el=document.createElement(tp);
+    Object.keys(pr).forEach(function(k){
+      var v=pr[k];
+      if(k==='children'||k==='key')return;
+      if(k==='className'){el.className=v||'';return;}
+      if(k==='style'&&v&&typeof v==='object'){Object.assign(el.style,v);return;}
+      if(k==='ref'){if(v&&typeof v==='object')v.current=el;return;}
+      if(k==='htmlFor'){el.htmlFor=v;return;}
+      if(k==='dangerouslySetInnerHTML'){el.innerHTML=v.__html;return;}
+      if(k==='onChange'&&typeof v==='function'){el.addEventListener('input',v);el.addEventListener('change',v);return;}
+      if(k.startsWith('on')&&typeof v==='function'){el.addEventListener(k.slice(2).toLowerCase(),v);return;}
+      if(k==='disabled'){el.disabled=!!v;return;}
+      if(k==='checked'){el.checked=!!v;return;}
+      if(k==='value'){el.value=v!=null?v:'';return;}
+      if(k==='defaultValue'){if(el.value==='')el.value=v!=null?v:'';return;}
+      if(k==='placeholder'){el.placeholder=v||'';return;}
+      if(k==='title'){el.title=v||'';return;}
+      if(k==='type'){el.type=v;return;}
+      if(k==='tabIndex'){el.tabIndex=v;return;}
+      if(k==='autoFocus'){if(v)setTimeout(function(){el.focus();},50);return;}
+      if(v!==null&&v!==undefined&&v!==false)try{el.setAttribute(k,String(v));}catch(e){}
+    });
+    var ci=0;
+    ch.forEach(function(c){ var cd=_build(c,path+'['+(ci++)+']'); if(cd)el.appendChild(cd); });
+    return el;
+  }
+
+  /* ── public API ── */
+  w.React={
+    createElement:function(tp,pr){
+      var ch=[];for(var i=2;i<arguments.length;i++)ch.push(arguments[i]);
+      return{type:tp,props:pr||{},children:_flat(ch)};
+    },
+    useState:useState,useReducer:useReducer,
+    useEffect:useEffect,useRef:useRef,
+    useMemo:useMemo,useCallback:useCallback,
+    Fragment:'fragment'
+  };
+  w.ReactDOM={
+    createRoot:function(c){
+      return{render:function(vn){
+        _rootEl=c;_rootVn=vn;
+        while(c.firstChild)c.removeChild(c.firstChild);
+        var d=_build(vn,'root');if(d)c.appendChild(d);
+        _runEfx();
+      }};
+    }
+  };
+  // Chart.js fallback if CDN fails
+  if(typeof Chart==='undefined'){
+    w.Chart=function(){};w.Chart.prototype.destroy=function(){};
+  }
+})(window);
+</script>
+<script>
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+const R=React;
+
+// ── DATA ──────────────────────────────────────────────────────────────────
+const CATEGORIES=[
+  {id:'tops',name:'T-Shirts & Tops',emoji:'👕',color:'#60A5FA'},
+  {id:'jeans',name:'Jeans & Pants',emoji:'👖',color:'#A78BFA'},
+  {id:'dresses',name:'Dresses',emoji:'👗',color:'#F472B6'},
+  {id:'shirts',name:'Shirts & Blouses',emoji:'👔',color:'#4ADE80'},
+  {id:'outerwear',name:'Outerwear',emoji:'🧥',color:'#FB923C'},
+  {id:'accessories',name:'Accessories',emoji:'💍',color:'#C8A96E'},
+  {id:'footwear',name:'Footwear',emoji:'👟',color:'#F87171'},
+  {id:'bags',name:'Bags & Purses',emoji:'👜',color:'#34D399'},
+];
+
+const initItems=[
+  {id:1,name:'Classic White Tee',category:'tops',price:8500,stock:45,emoji:'👕',sizes:['S','M','L','XL'],colors:['White','Black','Gray']},
+  {id:2,name:'Graphic Print Tee',category:'tops',price:12000,stock:30,emoji:'👕',sizes:['S','M','L','XL'],colors:['Navy','Red','White']},
+  {id:3,name:'Crop Top',category:'tops',price:9500,stock:25,emoji:'👕',sizes:['XS','S','M','L'],colors:['Pink','White','Black']},
+  {id:4,name:'Striped Tee',category:'tops',price:10000,stock:3,emoji:'👕',sizes:['S','M','L'],colors:['Blue/White','Red/White']},
+  {id:5,name:'Slim Fit Jeans',category:'jeans',price:35000,stock:20,emoji:'👖',sizes:['28','30','32','34'],colors:['Dark Blue','Black','Light Blue']},
+  {id:6,name:'Wide Leg Jeans',category:'jeans',price:38000,stock:15,emoji:'👖',sizes:['28','30','32','34'],colors:['Light Blue','White']},
+  {id:7,name:'Jogger Pants',category:'jeans',price:22000,stock:8,emoji:'👖',sizes:['S','M','L','XL'],colors:['Black','Gray','Khaki']},
+  {id:8,name:'Floral Midi Dress',category:'dresses',price:45000,stock:12,emoji:'👗',sizes:['S','M','L'],colors:['Pink Floral','Blue Floral']},
+  {id:9,name:'Little Black Dress',category:'dresses',price:52000,stock:7,emoji:'👗',sizes:['XS','S','M','L'],colors:['Black']},
+  {id:10,name:'Summer Sundress',category:'dresses',price:35000,stock:18,emoji:'👗',sizes:['S','M','L','XL'],colors:['Yellow','Coral','Mint']},
+  {id:11,name:'Wrap Dress',category:'dresses',price:42000,stock:2,emoji:'👗',sizes:['S','M','L'],colors:['Red','Green','Blue']},
+  {id:12,name:'Oxford Button Shirt',category:'shirts',price:28000,stock:22,emoji:'👔',sizes:['S','M','L','XL'],colors:['White','Blue','Pink']},
+  {id:13,name:'Silk Blouse',category:'shirts',price:38000,stock:10,emoji:'👔',sizes:['XS','S','M','L'],colors:['Ivory','Blush','Black']},
+  {id:14,name:'Linen Shirt',category:'shirts',price:25000,stock:16,emoji:'👔',sizes:['S','M','L','XL'],colors:['White','Beige','Sky Blue']},
+  {id:15,name:'Bomber Jacket',category:'outerwear',price:65000,stock:9,emoji:'🧥',sizes:['S','M','L','XL'],colors:['Black','Olive','Navy']},
+  {id:16,name:'Denim Jacket',category:'outerwear',price:55000,stock:11,emoji:'🧥',sizes:['S','M','L','XL'],colors:['Blue','Black']},
+  {id:17,name:'Trench Coat',category:'outerwear',price:85000,stock:4,emoji:'🧥',sizes:['S','M','L'],colors:['Camel','Black']},
+  {id:18,name:'Leather Belt',category:'accessories',price:12000,stock:35,emoji:'💛',sizes:['S/M','L/XL'],colors:['Black','Brown','Tan']},
+  {id:19,name:'Silk Scarf',category:'accessories',price:15000,stock:20,emoji:'🧣',sizes:['One Size'],colors:['Floral','Solid Blue','Red']},
+  {id:20,name:'Hair Clips Set',category:'accessories',price:6500,stock:50,emoji:'✨',sizes:['One Size'],colors:['Gold','Silver','Rose Gold']},
+  {id:21,name:'Hoop Earrings',category:'accessories',price:8000,stock:30,emoji:'💛',sizes:['Small','Large'],colors:['Gold','Silver']},
+  {id:22,name:'Canvas Sneakers',category:'footwear',price:28000,stock:14,emoji:'👟',sizes:['36','37','38','39','40','41'],colors:['White','Black','Red']},
+  {id:23,name:'Strappy Sandals',category:'footwear',price:22000,stock:6,emoji:'🥿',sizes:['36','37','38','39','40'],colors:['Tan','Black','White']},
+  {id:24,name:'Platform Boots',category:'footwear',price:55000,stock:0,emoji:'👢',sizes:['36','37','38','39','40'],colors:['Black','Brown']},
+  {id:25,name:'Mini Crossbody Bag',category:'bags',price:42000,stock:8,emoji:'👜',sizes:['One Size'],colors:['Black','Tan','Pink']},
+  {id:26,name:'Tote Canvas Bag',category:'bags',price:18000,stock:25,emoji:'🛍️',sizes:['One Size'],colors:['Natural','Black','Navy']},
+  {id:27,name:'Leather Wallet',category:'bags',price:28000,stock:17,emoji:'👛',sizes:['One Size'],colors:['Black','Tan','Burgundy']},
+];
+
+const USERS=[
+  {id:1,username:'admin',password:'admin123',role:'admin',name:'Admin'},
+  {id:2,username:'staff',password:'staff123',role:'staff',name:'မ်ဆ​​ Aye'},
+];
+
+const genTransactions=(items)=>{
+  const txns=[];
+  const now=new Date();
+  const methods=['Cash','KBZPay','WavePay','CBPay'];
+  for(let d=0;d<14;d++){
+    const cnt=Math.floor(Math.random()*8)+3;
+    for(let t=0;t<cnt;t++){
+      const numItems=Math.floor(Math.random()*3)+1;
+      const tItems=[];
+      for(let i=0;i<numItems;i++){
+        const item=items[Math.floor(Math.random()*items.length)];
+        const qty=Math.floor(Math.random()*2)+1;
+        tItems.push({id:item.id,name:item.name,price:item.price,qty,size:item.sizes[0],color:item.colors[0]});
+      }
+      const total=tItems.reduce((s,i)=>s+i.price*i.qty,0);
+      const date=new Date(now);
+      date.setDate(date.getDate()-d);
+      date.setHours(Math.floor(Math.random()*10)+9);
+      txns.push({id:Date.now()+Math.random(),items:tItems,total,method:methods[Math.floor(Math.random()*4)],date:date.toISOString()});
+    }
+  }
+  return txns;
+};
+
+const fmtMMK=n=>n.toLocaleString('en-US').replace(/,/g,',')+' MMK';
+const fmtMMKShort=n=>{if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(0)+'K';return n.toString()};
+
+// ── NOTIFICATION ──────────────────────────────────────────────────────────
+function Notif({msg,type,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,2500);return()=>clearTimeout(t)},[]);
+  return R.createElement('div',{className:`notif notif-${type}`},msg);
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────
+function Login({onLogin}){
+  const[u,setU]=useState('');const[p,setP]=useState('');const[err,setErr]=useState('');
+  const submit=()=>{
+    const user=USERS.find(x=>x.username===u&&x.password===p);
+    if(user){onLogin(user)}else{setErr('မှားသောအမည် သို့မဟုတ် စကားဝှက်')}
+  };
+  return R.createElement('div',{className:'login-wrap'},
+    R.createElement('div',{className:'login-card'},
+      R.createElement('div',{className:'login-logo'},
+        R.createElement('div',{className:'login-icon'},'B'),
+        R.createElement('div',{className:'login-shop'},'Boutique POS'),
+        R.createElement('div',{className:'login-tagline'},'မြန်မာ ဝတ်စားဆင်ယင်ရေး ဆိုင်'),
+      ),
+      R.createElement('div',{className:'login-group'},
+        R.createElement('label',{className:'login-label'},'Username'),
+        R.createElement('input',{className:'login-input',value:u,onChange:e=>setU(e.target.value),placeholder:'admin or staff',onKeyDown:e=>e.key==='Enter'&&submit()}),
+      ),
+      R.createElement('div',{className:'login-group'},
+        R.createElement('label',{className:'login-label'},'Password'),
+        R.createElement('input',{className:'login-input',type:'password',value:p,onChange:e=>setP(e.target.value),placeholder:'••••••••',onKeyDown:e=>e.key==='Enter'&&submit()}),
+      ),
+      R.createElement('button',{className:'login-btn',onClick:submit},'ဝင်ရောက်မည် / Sign In'),
+      err&&R.createElement('div',{className:'login-error'},err),
+      R.createElement('div',{className:'login-accounts'},'Demo: admin/admin123 (Admin) · staff/staff123 (Staff)'),
+    )
+  );
+}
+
+// ── VARIANT MODAL ─────────────────────────────────────────────────────────
+function VariantModal({item,onAdd,onClose}){
+  const[size,setSize]=useState(item.sizes[0]);
+  const[color,setColor]=useState(item.colors[0]);
+  const[qty,setQty]=useState(1);
+  return R.createElement('div',{className:'modal-bg',onClick:e=>e.target===e.currentTarget&&onClose()},
+    R.createElement('div',{className:'modal'},
+      R.createElement('div',{style:{fontSize:32,marginBottom:8}},item.emoji),
+      R.createElement('h3',null,item.name),
+      R.createElement('div',{className:'modal-price'},fmtMMK(item.price)),
+      item.sizes.length>1&&R.createElement('div',{className:'modal-section'},
+        R.createElement('div',{className:'modal-label'},'Size'),
+        R.createElement('div',{className:'variant-chips'},
+          item.sizes.map(s=>R.createElement('button',{key:s,className:`vchip${size===s?' sel':''}`,onClick:()=>setSize(s)},s))
+        )
+      ),
+      item.colors.length>1&&R.createElement('div',{className:'modal-section'},
+        R.createElement('div',{className:'modal-label'},'Color'),
+        R.createElement('div',{className:'variant-chips'},
+          item.colors.map(c=>R.createElement('button',{key:c,className:`vchip${color===c?' sel':''}`,onClick:()=>setColor(c)},c))
+        )
+      ),
+      R.createElement('div',{className:'modal-section'},
+        R.createElement('div',{className:'modal-label'},'Qty'),
+        R.createElement('div',{style:{display:'flex',alignItems:'center',gap:10}},
+          R.createElement('button',{className:'qty-btn',style:{width:32,height:32},onClick:()=>setQty(Math.max(1,qty-1))},'-'),
+          R.createElement('span',{style:{fontSize:18,fontWeight:700,minWidth:28,textAlign:'center'}},qty),
+          R.createElement('button',{className:'qty-btn',style:{width:32,height:32},onClick:()=>setQty(qty+1)},'+'),
+        )
+      ),
+      R.createElement('div',{className:'modal-actions'},
+        R.createElement('button',{className:'modal-cancel',onClick:onClose},'Cancel'),
+        R.createElement('button',{className:'modal-add',onClick:()=>onAdd(item,size,color,qty)},'Add to Cart'),
+      )
+    )
+  );
+}
+
+// ── RECEIPT MODAL ─────────────────────────────────────────────────────────
+function ReceiptModal({sale,onClose}){
+  const now=new Date();
+  return R.createElement('div',{className:'modal-bg'},
+    R.createElement('div',{className:'receipt'},
+      R.createElement('div',{className:'receipt-head'},
+        R.createElement('div',{className:'receipt-shop'},'✦ Boutique Store ✦'),
+        R.createElement('div',{className:'receipt-sub'},'မြန်မာ ဝတ်စားဆင်ယင်ရေး ဆိုင်'),
+        R.createElement('div',{className:'receipt-sub'},now.toLocaleString()),
+      ),
+      R.createElement('div',{style:{borderBottom:'1px dashed #ccc',paddingBottom:8,marginBottom:8}},
+        sale.items.map((it,i)=>R.createElement('div',{key:i,className:'receipt-row'},
+          R.createElement('span',null,`${it.name} ${it.size!=='One Size'?`(${it.size})`:''}×${it.qty}`),
+          R.createElement('span',null,it.price*it.qty>0?(it.price*it.qty).toLocaleString()+' MMK':''),
+        ))
+      ),
+      R.createElement('div',{className:'receipt-total-row'},
+        R.createElement('span',null,'TOTAL'),
+        R.createElement('span',null,sale.total.toLocaleString()+' MMK'),
+      ),
+      R.createElement('div',{className:'receipt-row',style:{marginTop:6}},
+        R.createElement('span',{style:{color:'#666'}},`Payment: ${sale.method}`),
+        R.createElement('span',{style:{color:'#666'}},'✓ Paid'),
+      ),
+      R.createElement('div',{className:'receipt-footer'},'ဝယ်ယူသောအတွက် ကျေးဇူးတင်ပါသည်\nThank you for shopping with us!'),
+      R.createElement('button',{className:'receipt-close',onClick:onClose},'Close Receipt'),
+    )
+  );
+}
+
+// ── SALES MODE ────────────────────────────────────────────────────────────
+function SalesMode({items,onCompleteSale,showNotif,cart,setCart,mobileView,setMobileView}){
+  const[cat,setCat]=useState('all');
+  const[search,setSearch]=useState('');
+  const[variantItem,setVariantItem]=useState(null);
+  const[payMethod,setPayMethod]=useState('Cash');
+  const[receipt,setReceipt]=useState(null);
+
+  const filtered=useMemo(()=>items.filter(it=>{
+    const matchCat=cat==='all'||it.category===cat;
+    const matchSearch=!search||it.name.toLowerCase().includes(search.toLowerCase());
+    return matchCat&&matchSearch;
+  }),[items,cat,search]);
+
+  const addToCart=(item,size,color,qty=1)=>{
+    setVariantItem(null);
+    if(item.stock===0){showNotif('Out of stock!','error');return}
+    const key=`${item.id}-${size}-${color}`;
+    setCart(prev=>{
+      const ex=prev.find(c=>c.key===key);
+      if(ex)return prev.map(c=>c.key===key?{...c,qty:c.qty+qty}:c);
+      return [...prev,{key,id:item.id,name:item.name,price:item.price,size,color,qty,emoji:item.emoji}];
+    });
+    showNotif(`${item.name} added`,'success');
+  };
+
+  const clickItem=item=>{
+    if(item.sizes.length>1||item.colors.length>1){setVariantItem(item)}
+    else{addToCart(item,item.sizes[0],item.colors[0])}
+  };
+
+  const total=cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const cartCount=cart.reduce((s,c)=>s+c.qty,0);
+
+  const completeSale=()=>{
+    if(!cart.length)return;
+    const sale={items:cart,total,method:payMethod,date:new Date().toISOString(),id:Date.now()};
+    onCompleteSale(sale);
+    setReceipt(sale);
+    showNotif('Sale completed!','success');
+  };
+
+  const payMethods=[
+    {id:'Cash',label:'💵 Cash'},
+    {id:'KBZPay',label:'🏦 KBZPay'},
+    {id:'WavePay',label:'🌊 WavePay'},
+    {id:'CBPay',label:'📱 CBPay'},
+  ];
+
+  const catColor=id=>{const c=CATEGORIES.find(x=>x.id===id);return c?c.color:'#888'};
+
+  return R.createElement('div',{className:'main'},
+    R.createElement('div',{className:'sales-panel'},
+      R.createElement('div',{className:'search-bar-wrap'},
+        R.createElement('div',{className:'search-bar'},
+          R.createElement('span',{className:'search-icon'},'🔍'),
+          R.createElement('input',{placeholder:'ပစ္စည်း ရှာဖွေရန် / Search items…',value:search,onChange:e=>setSearch(e.target.value)}),
+          search&&R.createElement('button',{onClick:()=>setSearch(''),style:{background:'none',border:'none',color:'var(--text3)',cursor:'pointer'}},'✕'),
+        )
+      ),
+      R.createElement('div',{className:'cats'},
+        R.createElement('button',{className:`cat-chip${cat==='all'?' active':''}`,onClick:()=>setCat('all')},'🛍️ All'),
+        CATEGORIES.map(c=>R.createElement('button',{key:c.id,className:`cat-chip${cat===c.id?' active':''}`,onClick:()=>setCat(c.id)},`${c.emoji} ${c.name}`))
+      ),
+      R.createElement('div',{className:'items-grid'},
+        filtered.length===0&&R.createElement('div',{style:{gridColumn:'1/-1',textAlign:'center',padding:'40px',color:'var(--text3)'}},
+          R.createElement('div',{style:{fontSize:32,marginBottom:8}},'🔍'),
+          R.createElement('div',null,'No items found')
+        ),
+        filtered.map(item=>{
+          const isLow=item.stock>0&&item.stock<=5;
+          const isOut=item.stock===0;
+          return R.createElement('div',{key:item.id,className:`item-card${isLow?' low-stock':''}`,onClick:()=>!isOut&&clickItem(item),style:{opacity:isOut?.5:1,cursor:isOut?'not-allowed':'pointer'}},
+            isLow&&R.createElement('div',{className:'low-badge'}),
+            R.createElement('span',{className:'item-emoji'},item.emoji),
+            R.createElement('div',{className:'item-name'},item.name),
+            R.createElement('div',{className:'item-cat',style:{color:catColor(item.category)}},
+              CATEGORIES.find(c=>c.id===item.category)?.name
+            ),
+            R.createElement('div',{className:'item-price'},fmtMMK(item.price)),
+            R.createElement('div',{className:`item-stock ${isOut?'stock-out':isLow?'stock-low':'stock-ok'}`},
+              isOut?'Out of stock':isLow?`⚠ Low: ${item.stock} left`:`${item.stock} in stock`
+            ),
+          );
+        })
+      )
+    ),
+    R.createElement('div',{className:`cart-panel${mobileView==='cart'?' cart-open':''}`},
+      R.createElement('div',{className:'cart-header'},
+        R.createElement('button',{className:'cart-back',onClick:()=>setMobileView('items')},'← Products'),
+        R.createElement('span',{className:'cart-title'},'🛒 Cart'),
+        R.createElement('span',{className:'cart-count'},`${cartCount} item${cartCount!==1?'s':''}`),
+      ),
+      R.createElement('div',{className:'cart-items'},
+        cart.length===0&&R.createElement('div',{className:'cart-empty'},
+          R.createElement('div',{className:'cart-empty-icon'},'🛒'),
+          R.createElement('div',{style:{fontSize:13}},'Cart is empty'),
+          R.createElement('div',{style:{fontSize:11,color:'var(--text3)'}},'Tap items to add'),
+        ),
+        cart.map(ci=>R.createElement('div',{key:ci.key,className:'cart-item'},
+          R.createElement('span',{style:{fontSize:18}},ci.emoji),
+          R.createElement('div',{className:'ci-name'},
+            ci.name,
+            R.createElement('div',{className:'ci-variant'},`${ci.size!=='One Size'?ci.size:''}${ci.color?' · '+ci.color:''}`),
+          ),
+          R.createElement('div',{style:{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:6}},
+            R.createElement('div',{className:'ci-price'},fmtMMKShort(ci.price*ci.qty)),
+            R.createElement('div',{className:'qty-ctrl'},
+              R.createElement('button',{className:'qty-btn',onClick:()=>setCart(p=>p.map(c=>c.key===ci.key?{...c,qty:Math.max(1,c.qty-1)}:c))},'-'),
+              R.createElement('span',{className:'qty-num'},ci.qty),
+              R.createElement('button',{className:'qty-btn',onClick:()=>setCart(p=>p.map(c=>c.key===ci.key?{...c,qty:c.qty+1}:c))},'+'),
+              R.createElement('button',{className:'del-btn',onClick:()=>setCart(p=>p.filter(c=>c.key!==ci.key))},'✕'),
+            )
+          )
+        ))
+      ),
+      R.createElement('div',{className:'cart-footer'},
+        R.createElement('div',{className:'cart-subtotal'},
+          R.createElement('span',null,'Subtotal'),R.createElement('span',null,fmtMMK(total)),
+        ),
+        R.createElement('div',{className:'cart-total'},
+          R.createElement('span',{className:'cart-total-lbl'},'Total'),
+          R.createElement('span',{className:'cart-total-amt'},fmtMMK(total)),
+        ),
+        R.createElement('div',{className:'pay-btns'},
+          payMethods.map(pm=>R.createElement('button',{key:pm.id,className:`pay-btn${payMethod===pm.id?' selected':''}`,onClick:()=>setPayMethod(pm.id)},pm.label))
+        ),
+        R.createElement('button',{className:'complete-btn',disabled:!cart.length,onClick:completeSale},
+          cart.length?`✓ Complete Sale`:'Add items first'
+        ),
+        cart.length>0&&R.createElement('button',{className:'hold-btn',onClick:()=>{setCart([]);showNotif('Sale cleared','info')}},'🗑 Clear Cart'),
+      )
+    ),
+    variantItem&&R.createElement(VariantModal,{item:variantItem,onAdd:addToCart,onClose:()=>setVariantItem(null)}),
+    receipt&&R.createElement(ReceiptModal,{sale:receipt,onClose:()=>setReceipt(null)}),
+  );
+}
+
+// ── INVENTORY ADMIN ───────────────────────────────────────────────────────
+function InventoryAdmin({items,setItems,showNotif}){
+  const[search,setSearch]=useState('');
+  const[editing,setEditing]=useState(null);
+  const[form,setForm]=useState({name:'',category:'tops',price:'',stock:'',emoji:'👕',sizes:'S,M,L,XL',colors:'Black,White'});
+  const[showForm,setShowForm]=useState(false);
+
+  const filtered=items.filter(i=>!search||i.name.toLowerCase().includes(search.toLowerCase()));
+
+  const startEdit=item=>{
+    setForm({name:item.name,category:item.category,price:item.price.toString(),stock:item.stock.toString(),emoji:item.emoji,sizes:item.sizes.join(','),colors:item.colors.join(',')});
+    setEditing(item.id);setShowForm(true);
+  };
+  const startAdd=()=>{setForm({name:'',category:'tops',price:'',stock:'',emoji:'👕',sizes:'S,M,L,XL',colors:'Black,White'});setEditing(null);setShowForm(true)};
+  const saveItem=()=>{
+    if(!form.name||!form.price){showNotif('Name and price required','error');return}
+    const parsed={name:form.name,category:form.category,price:parseInt(form.price)||0,stock:parseInt(form.stock)||0,emoji:form.emoji,sizes:form.sizes.split(',').map(s=>s.trim()),colors:form.colors.split(',').map(c=>c.trim())};
+    if(editing){setItems(prev=>prev.map(i=>i.id===editing?{...i,...parsed}:i));showNotif('Item updated','success')}
+    else{setItems(prev=>[...prev,{...parsed,id:Date.now()}]);showNotif('Item added','success')}
+    setShowForm(false);setEditing(null);
+  };
+  const deleteItem=id=>{setItems(prev=>prev.filter(i=>i.id!==id));showNotif('Item deleted','info')};
+
+  return R.createElement('div',{className:'admin-content'},
+    showForm&&R.createElement('div',{className:'item-form',style:{marginBottom:20}},
+      R.createElement('div',{style:{fontSize:15,fontWeight:700,marginBottom:14}},editing?'Edit Item':'Add New Item'),
+      R.createElement('div',{className:'form-grid'},
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Name'),
+          R.createElement('input',{className:'form-input',value:form.name,onChange:e=>setForm(p=>({...p,name:e.target.value})),placeholder:'Item name'}),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Emoji'),
+          R.createElement('input',{className:'form-input',value:form.emoji,onChange:e=>setForm(p=>({...p,emoji:e.target.value})),placeholder:'👕'}),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Category'),
+          R.createElement('select',{className:'form-select',value:form.category,onChange:e=>setForm(p=>({...p,category:e.target.value}))},
+            CATEGORIES.map(c=>R.createElement('option',{key:c.id,value:c.id},c.name))
+          ),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Price (MMK)'),
+          R.createElement('input',{className:'form-input',type:'number',value:form.price,onChange:e=>setForm(p=>({...p,price:e.target.value})),placeholder:'e.g. 25000'}),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Stock'),
+          R.createElement('input',{className:'form-input',type:'number',value:form.stock,onChange:e=>setForm(p=>({...p,stock:e.target.value})),placeholder:'0'}),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Sizes (comma-separated)'),
+          R.createElement('input',{className:'form-input',value:form.sizes,onChange:e=>setForm(p=>({...p,sizes:e.target.value})),placeholder:'S,M,L,XL'}),
+        ),
+        R.createElement('div',{className:'form-group'},
+          R.createElement('label',null,'Colors (comma-separated)'),
+          R.createElement('input',{className:'form-input',value:form.colors,onChange:e=>setForm(p=>({...p,colors:e.target.value})),placeholder:'Black,White,Red'}),
+        ),
+      ),
+      R.createElement('div',{className:'form-actions'},
+        R.createElement('button',{className:'form-save',onClick:saveItem},'Save Item'),
+        R.createElement('button',{className:'form-cancel',onClick:()=>{setShowForm(false);setEditing(null)}},'Cancel'),
+      )
+    ),
+    R.createElement('div',{className:'inv-toolbar'},
+      R.createElement('input',{className:'inv-search',placeholder:'Search items…',value:search,onChange:e=>setSearch(e.target.value)}),
+      R.createElement('button',{className:'add-btn',onClick:startAdd},'+ Add Item'),
+    ),
+    R.createElement('table',{className:'inv-table'},
+      R.createElement('thead',null,
+        R.createElement('tr',null,
+          R.createElement('th',null,'Item'),
+          R.createElement('th',{className:'inv-col-cat'},'Category'),
+          R.createElement('th',null,'Price'),
+          R.createElement('th',null,'Stock'),
+          R.createElement('th',null,'Status'),
+          R.createElement('th',null,'Actions'),
+        )
+      ),
+      R.createElement('tbody',null,
+        filtered.map(item=>{
+          const isLow=item.stock>0&&item.stock<=5;
+          const isOut=item.stock===0;
+          const cat=CATEGORIES.find(c=>c.id===item.category);
+          return R.createElement('tr',{key:item.id},
+            R.createElement('td',null,
+              R.createElement('div',{style:{display:'flex',alignItems:'center',gap:8}},
+                R.createElement('span',{style:{fontSize:18}},item.emoji),
+                R.createElement('div',null,
+                  R.createElement('div',{style:{fontWeight:600,fontSize:13}},item.name),
+                  R.createElement('div',{style:{fontSize:11,color:'var(--text3)'}},item.sizes.join(', ')),
+                )
+              )
+            ),
+            R.createElement('td',{className:'inv-col-cat'},
+              R.createElement('span',{style:{color:cat?.color,fontSize:12}},cat?.name)
+            ),
+            R.createElement('td',null,R.createElement('span',{style:{fontFamily:'DM Mono',color:'var(--accent)',fontSize:13}},fmtMMK(item.price))),
+            R.createElement('td',null,item.stock),
+            R.createElement('td',null,
+              isOut?R.createElement('span',{className:'badge badge-red'},'Out of Stock'):
+              isLow?R.createElement('span',{className:'badge badge-orange'},'Low Stock'):
+              R.createElement('span',{className:'badge badge-green'},'In Stock')
+            ),
+            R.createElement('td',null,
+              R.createElement('button',{className:'edit-btn',onClick:()=>startEdit(item)},'Edit'),
+              R.createElement('button',{className:'del-item-btn',onClick:()=>deleteItem(item.id)},'Del'),
+            ),
+          );
+        })
+      )
+    )
+  );
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────
+function Reports({transactions,items}){
+  const[period,setPeriod]=useState('week');
+  const canvasRef=useRef(null);
+  const chartRef=useRef(null);
+
+  const now=new Date();
+  const filtered=transactions.filter(t=>{
+    const d=new Date(t.date);
+    const diff=(now-d)/86400000;
+    if(period==='today')return diff<1;
+    if(period==='week')return diff<7;
+    return diff<30;
+  });
+
+  const totalRev=filtered.reduce((s,t)=>s+t.total,0);
+  const avgBill=filtered.length?Math.round(totalRev/filtered.length):0;
+
+  const itemSales={};
+  filtered.forEach(t=>t.items.forEach(it=>{
+    if(!itemSales[it.id]){itemSales[it.id]={name:it.name,qty:0,rev:0}}
+    itemSales[it.id].qty+=it.qty;itemSales[it.id].rev+=it.price*it.qty;
+  }));
+  const bestsellers=Object.values(itemSales).sort((a,b)=>b.rev-a.rev).slice(0,8);
+
+  const methodCounts={Cash:0,KBZPay:0,WavePay:0,CBPay:0};
+  filtered.forEach(t=>methodCounts[t.method]=(methodCounts[t.method]||0)+1);
+
+  useEffect(()=>{
+    if(!canvasRef.current)return;
+    const days=period==='today'?[0]:period==='week'?[6,5,4,3,2,1,0]:[...Array(14)].map((_,i)=>13-i);
+    const labels=days.map(d=>{const dt=new Date(now);dt.setDate(dt.getDate()-d);return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+    const data=days.map(d=>{
+      const dt=new Date(now);dt.setDate(dt.getDate()-d);
+      return transactions.filter(t=>{const td=new Date(t.date);return td.toDateString()===dt.toDateString()}).reduce((s,t)=>s+t.total,0);
+    });
+    if(chartRef.current)chartRef.current.destroy();
+    chartRef.current=new Chart(canvasRef.current,{
+      type:'bar',
+      data:{labels,datasets:[{label:'Revenue (MMK)',data,backgroundColor:'rgba(200,169,110,0.7)',borderColor:'#C8A96E',borderWidth:1,borderRadius:4}]},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          y:{ticks:{color:'#606078',callback:v=>fmtMMKShort(v)},grid:{color:'rgba(255,255,255,.05)'},border:{display:false}},
+          x:{ticks:{color:'#606078',maxRotation:45},grid:{display:false},border:{display:false}},
+        }
+      }
+    });
+    return()=>{if(chartRef.current)chartRef.current.destroy()};
+  },[period,transactions]);
+
+  const methodColors={Cash:'#4ADE80',KBZPay:'#60A5FA',WavePay:'#A78BFA',CBPay:'#FB923C'};
+
+  return R.createElement('div',{className:'reports-panel'},
+    R.createElement('div',{className:'filter-row'},
+      R.createElement('span',{className:'filter-label'},'Period:'),
+      ['today','week','month'].map(p=>R.createElement('button',{key:p,className:`filter-btn${period===p?' active':''}`,onClick:()=>setPeriod(p)},{today:'Today',week:'7 Days',month:'30 Days'}[p]))
+    ),
+    R.createElement('div',{className:'stats-grid'},
+      R.createElement('div',{className:'stat-card'},
+        R.createElement('div',{className:'stat-label'},'Total Revenue'),
+        R.createElement('div',{className:'stat-value stat-accent'},fmtMMKShort(totalRev)+' MMK'),
+        R.createElement('div',{className:'stat-sub'},fmtMMK(totalRev)),
+      ),
+      R.createElement('div',{className:'stat-card'},
+        R.createElement('div',{className:'stat-label'},'Transactions'),
+        R.createElement('div',{className:'stat-value stat-green'},filtered.length),
+        R.createElement('div',{className:'stat-sub'},'completed sales'),
+      ),
+      R.createElement('div',{className:'stat-card'},
+        R.createElement('div',{className:'stat-label'},'Avg. Bill'),
+        R.createElement('div',{className:'stat-value'},fmtMMKShort(avgBill)),
+        R.createElement('div',{className:'stat-sub'},'per transaction'),
+      ),
+      R.createElement('div',{className:'stat-card'},
+        R.createElement('div',{className:'stat-label'},'Items Sold'),
+        R.createElement('div',{className:'stat-value'},Object.values(itemSales).reduce((s,i)=>s+i.qty,0)),
+        R.createElement('div',{className:'stat-sub'},'units'),
+      ),
+    ),
+    R.createElement('div',{className:'chart-wrap'},
+      R.createElement('div',{className:'section-title'},'Daily Revenue'),
+      R.createElement('div',{style:{position:'relative',height:200}},
+        R.createElement('canvas',{ref:canvasRef,role:'img','aria-label':'Daily revenue bar chart'},'Revenue data')
+      )
+    ),
+    R.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}},
+      R.createElement('div',null,
+        R.createElement('div',{className:'section-title'},'Best Sellers'),
+        R.createElement('div',{className:'bestseller-list'},
+          bestsellers.length===0&&R.createElement('div',{style:{padding:20,textAlign:'center',color:'var(--text3)',fontSize:13}},'No sales data'),
+          bestsellers.map((b,i)=>R.createElement('div',{key:b.name,className:'bs-row'},
+            R.createElement('div',{className:`bs-rank${i<3?' top':''}`},i+1),
+            R.createElement('div',{className:'bs-name'},b.name),
+            R.createElement('div',{className:'bs-qty'},`×${b.qty}`),
+            R.createElement('div',{className:'bs-rev'},fmtMMKShort(b.rev)),
+          ))
+        )
+      ),
+      R.createElement('div',null,
+        R.createElement('div',{className:'section-title'},'Payment Methods'),
+        R.createElement('div',{className:'bestseller-list'},
+          Object.entries(methodCounts).filter(([,v])=>v>0).map(([m,c])=>R.createElement('div',{key:m,className:'bs-row'},
+            R.createElement('div',{style:{width:10,height:10,borderRadius:'50%',background:methodColors[m],marginRight:4}}),
+            R.createElement('div',{className:'bs-name'},m),
+            R.createElement('div',{className:'bs-rev',style:{color:methodColors[m]}},c+' sales'),
+          ))
+        )
+      )
+    )
+  );
+}
+
+// ── ADMIN SHELL ───────────────────────────────────────────────────────────
+function AdminMode({items,setItems,transactions,setTransactions,showNotif}){
+  const[tab,setTab]=useState('inventory');
+  return R.createElement('div',{className:'admin-panel'},
+    R.createElement('div',{className:'admin-header'},
+      R.createElement('h2',null,'Admin Dashboard'),
+      R.createElement('p',null,'Manage inventory, view reports, and configure settings'),
+      R.createElement('div',null,
+        ['inventory','reports','settings'].map(t=>
+          R.createElement('button',{key:t,className:`admin-tab${tab===t?' active':''}`,onClick:()=>setTab(t)},
+            {inventory:'📦 Inventory',reports:'📊 Reports',settings:'⚙️ Settings'}[t]
+          )
+        )
+      )
+    ),
+    tab==='inventory'&&R.createElement(InventoryAdmin,{items,setItems,showNotif}),
+    tab==='reports'&&R.createElement(Reports,{transactions,items}),
+    tab==='settings'&&R.createElement('div',{className:'admin-content'},
+      R.createElement('div',{style:{maxWidth:400}},
+        R.createElement('div',{style:{fontSize:15,fontWeight:700,marginBottom:16}},'Settings'),
+        R.createElement('div',{className:'stat-card',style:{marginBottom:12}},
+          R.createElement('div',{className:'stat-label'},'Store Info'),
+          R.createElement('div',{style:{fontSize:13,marginTop:8,lineHeight:1.6,color:'var(--text2)'}},
+            'Boutique POS v1.0',R.createElement('br'),
+            '27 items · 8 categories',R.createElement('br'),
+            'Currency: MMK (Myanmar Kyat)',R.createElement('br'),
+            'Language: English + မြန်မာ',
+          )
+        ),
+        R.createElement('div',{className:'stat-card'},
+          R.createElement('div',{className:'stat-label'},'Payment Methods Enabled'),
+          R.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginTop:8}},
+            ['Cash','KBZPay','WavePay','CBPay'].map(m=>R.createElement('span',{key:m,className:'badge badge-accent'},m))
+          )
+        ),
+        R.createElement('div',{style:{marginTop:16,padding:16,background:'var(--greenbg)',border:'1px solid var(--green)',borderRadius:12,fontSize:12,color:'var(--green)'}},
+          '✓ Offline-first mode enabled · Data saved automatically to this device'
+        ),
+        R.createElement('div',{style:{marginTop:12,padding:16,background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:12}},
+          R.createElement('div',{style:{fontSize:13,fontWeight:700,marginBottom:8,color:'var(--text)'}},'💾 Saved Data'),
+          R.createElement('div',{style:{fontSize:12,color:'var(--text2)',marginBottom:12}},'Inventory နှင့် Transaction data များကို ဤ device တွင် သိမ်းထားသည်။'),
+          R.createElement('button',{
+            style:{padding:'8px 16px',borderRadius:10,border:'1px solid var(--red)',background:'var(--redbg)',color:'var(--red)',fontSize:12,fontWeight:600,cursor:'pointer',fontFamily:"'DM Sans',sans-serif"},
+            onClick:()=>{
+              if(confirm('Data အားလုံး ဖျက်မည်။ သေချာပါသလား?')){
+                localStorage.removeItem('pos_items');
+                localStorage.removeItem('pos_transactions');
+                setItems(initItems);
+                setTransactions(genTransactions(initItems));
+                showNotif('Data reset လုပ်ပြီးပါပြီ','info');
+              }
+            }
+          },'🗑️ Data အားလုံး ပြန်လည်မူလအတိုင်း ပြင်ဆင်မည်')
+        )
+      )
+    ),
+  );
+}
+
+// ── ROOT APP ──────────────────────────────────────────────────────────────
+function App(){
+  const[user,setUser]=useState(null);
+  const[mode,setMode]=useState('sales');
+  const[items,setItems]=useState(()=>{
+    try{const s=localStorage.getItem('pos_items');return s?JSON.parse(s):initItems;}catch(e){return initItems;}
+  });
+  const[transactions,setTransactions]=useState(()=>{
+    try{const s=localStorage.getItem('pos_transactions');return s?JSON.parse(s):genTransactions(initItems);}catch(e){return genTransactions(initItems);}
+  });
+  const[notif,setNotif]=useState(null);
+  const[cart,setCart]=useState([]);
+  const[mobileView,setMobileView]=useState('items');
+
+  useEffect(()=>{try{localStorage.setItem('pos_items',JSON.stringify(items));}catch(e){}},[items]);
+  useEffect(()=>{try{localStorage.setItem('pos_transactions',JSON.stringify(transactions));}catch(e){}},[transactions]);
+
+  const showNotif=(msg,type='info')=>{
+    setNotif({msg,type,id:Date.now()});
+  };
+
+  const handleSale=sale=>{
+    setTransactions(p=>[sale,...p]);
+    setItems(p=>p.map(item=>{
+      const soldItems=sale.items.filter(si=>si.id===item.id);
+      const soldQty=soldItems.reduce((s,si)=>s+si.qty,0);
+      return soldQty>0?{...item,stock:Math.max(0,item.stock-soldQty)}:item;
+    }));
+    setCart([]);
+    setMobileView('items');
+  };
+
+  if(!user)return R.createElement(Login,{onLogin:u=>{setUser(u);setMode(u.role==='admin'?'sales':'sales')}});
+
+  const canAdmin=user.role==='admin';
+
+  const tabs=canAdmin?['sales','admin']:['sales'];
+
+  return R.createElement('div',{className:'app'},
+    R.createElement('div',{className:'topbar'},
+      R.createElement('div',{className:'logo'},
+        R.createElement('div',{className:'logo-icon'},'B'),
+        R.createElement('div',null,
+          R.createElement('div',{className:'logo-text'},'Boutique POS'),
+          R.createElement('div',{className:'logo-sub'},'Myanmar'),
+        )
+      ),
+      canAdmin&&R.createElement('div',{className:'topbar-center'},
+        R.createElement('button',{className:`tab-btn${mode==='sales'?' active':''}`,onClick:()=>setMode('sales')},'🛒 Sales'),
+        R.createElement('button',{className:`tab-btn${mode==='admin'?' active':''}`,onClick:()=>setMode('admin')},'⚙️ Admin'),
+      ),
+      R.createElement('div',{className:'topbar-right'},
+        R.createElement('div',{className:'user-chip',onClick:()=>{setUser(null);setMode('sales')}},
+          R.createElement('div',{className:'user-avatar'},user.name[0]),
+          R.createElement('span',{className:'user-name'},user.name),
+          R.createElement('span',{style:{fontSize:10,color:'var(--text3)'}},'↩'),
+        ),
+        R.createElement('div',{className:'icon-btn',title:'Notifications',style:{fontSize:12}},'🔔'),
+      )
+    ),
+    mode==='sales'&&R.createElement(SalesMode,{items,onCompleteSale:handleSale,showNotif,cart,setCart,mobileView,setMobileView}),
+    mode==='admin'&&canAdmin&&R.createElement(AdminMode,{items,setItems,transactions,setTransactions,showNotif}),
+    notif&&R.createElement(Notif,{key:notif.id,msg:notif.msg,type:notif.type,onDone:()=>setNotif(null)}),
+    R.createElement('div',{className:'mobile-nav'},
+      R.createElement('button',{
+        className:`mnav-btn${mode==='sales'&&mobileView==='items'?' active':''}`,
+        onClick:()=>{setMode('sales');setMobileView('items')}
+      },
+        R.createElement('span',{className:'mnav-icon'},'🛍️'),
+        'Products'
+      ),
+      R.createElement('button',{
+        className:`mnav-btn${mode==='sales'&&mobileView==='cart'?' active':''}`,
+        onClick:()=>{setMode('sales');setMobileView('cart')},
+        style:{position:'relative'}
+      },
+        R.createElement('span',{className:'mnav-icon'},'🛒'),
+        cart.reduce((s,c)=>s+c.qty,0)>0&&R.createElement('span',{className:'mnav-badge'},cart.reduce((s,c)=>s+c.qty,0)),
+        'Cart'
+      ),
+      canAdmin&&R.createElement('button',{
+        className:`mnav-btn${mode==='admin'?' active':''}`,
+        onClick:()=>setMode('admin')
+      },
+        R.createElement('span',{className:'mnav-icon'},'⚙️'),
+        'Admin'
+      ),
+    ),
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(R.createElement(App));
+</script>
+</body>
+</html>
